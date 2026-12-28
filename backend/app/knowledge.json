@@ -1,0 +1,112 @@
+[
+  {
+    "slug": "galaxies",
+    "category": "Galaxies",
+    "title": "Understanding galaxies",
+    "text": "A galaxy is a system of stars, gas, dust and dark matter held together by gravity. Spiral galaxies often have a disk and arms, while elliptical galaxies have more rounded shapes. The appearance of a galaxy depends on its orientation and the wavelengths observed.",
+    "source": "https://science.nasa.gov/universe/galaxies/",
+    "creator": "CosmicLens editorial summary",
+    "image": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001569/GSFC_20171208_Archive_e001569~small.jpg",
+    "image_credit": "See NASA record for credits",
+    "image_source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001569"
+  },
+  {
+    "slug": "nebulae",
+    "category": "Nebulae",
+    "title": "Gas and dust in nebulae",
+    "text": "Nebulae are clouds of gas or dust in space. Some glow when nearby stars energize their gas, while others reflect starlight or obscure background light. Star-forming regions can contain dense clouds where gravity helps material collapse.",
+    "source": "https://science.nasa.gov/universe/nebulae/",
+    "creator": "CosmicLens editorial summary",
+    "image": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001464/GSFC_20171208_Archive_e001464~small.jpg",
+    "image_credit": "See NASA record for credits",
+    "image_source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001464"
+  },
+  {
+    "slug": "stars",
+    "category": "Stars",
+    "title": "How stars shine",
+    "text": "Stars shine because nuclear fusion in their cores releases energy. During the main sequence, hydrogen fuses into helium. A star's mass strongly influences its temperature, brightness and lifetime.",
+    "source": "https://science.nasa.gov/universe/stars/",
+    "creator": "CosmicLens editorial summary",
+    "image": "https://images-assets.nasa.gov/image/hubble-observes-one-of-a-kind-star-nicknamed-nasty_17754652960_o/hubble-observes-one-of-a-kind-star-nicknamed-nasty_17754652960_o~medium.jpg",
+    "image_credit": "See NASA record for credits",
+    "image_source": "https://images.nasa.gov/details/hubble-observes-one-of-a-kind-star-nicknamed-nasty_17754652960_o"
+  },
+  {
+    "slug": "planets",
+    "category": "Planets",
+    "title": "Planets of our solar system",
+    "text": "The eight planets of our solar system orbit the Sun. The four inner planets are rocky, while the outer planets include gas and ice giants. A planet shines in visible light mainly by reflecting sunlight.",
+    "source": "https://science.nasa.gov/solar-system/planets/",
+    "creator": "CosmicLens editorial summary",
+    "image": "https://images-assets.nasa.gov/image/PIA01282/PIA01282~thumb.jpg",
+    "image_credit": "NASA/JPL/STScI",
+    "image_source": "https://images.nasa.gov/details/PIA01282"
+  },
+  {
+    "slug": "black-holes",
+    "category": "Black Holes",
+    "title": "Observing black holes",
+    "text": "A black hole is a region of spacetime bounded by an event horizon. Light cannot escape from inside the horizon. Astronomers infer black holes through effects on nearby matter, stars and light; bright emission near a black hole comes from surrounding material.",
+    "source": "https://science.nasa.gov/universe/black-holes/",
+    "creator": "CosmicLens editorial summary",
+    "image": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000149/GSFC_20171208_Archive_e000149~thumb.jpg",
+    "image_credit": "See NASA record for credits",
+    "image_source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000149"
+  },
+  {
+    "slug": "supernovae",
+    "category": "Supernovae",
+    "title": "What is a supernova?",
+    "text": "A supernova is a powerful stellar explosion. Some occur when a massive star's core collapses, while others involve a thermonuclear explosion of a white dwarf. Expanding remnants can glow as material interacts with surrounding gas.",
+    "source": "https://science.nasa.gov/universe/stars/",
+    "creator": "CosmicLens editorial summary",
+    "image": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001791/GSFC_20171208_Archive_e001791~medium.jpg",
+    "image_credit": "See NASA record for credits",
+    "image_source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001791"
+  },
+  {
+    "slug": "exoplanets",
+    "category": "Exoplanets",
+    "title": "Finding planets beyond the Sun",
+    "text": "Exoplanets are planets beyond our solar system. A transit occurs when a planet passes in front of its star from our viewpoint, producing a small dip in measured brightness. Other methods measure the gravitational effects of planets on their stars.",
+    "source": "https://science.nasa.gov/exoplanets/",
+    "creator": "CosmicLens editorial summary",
+    "image": "https://images-assets.nasa.gov/image/hubble-sees-a-behemoth-bleeding-atmosphere-around-a-warm-exoplanet_19125041621_o/hubble-sees-a-behemoth-bleeding-atmosphere-around-a-warm-exoplanet_19125041621_o~medium.jpg",
+    "image_credit": "See NASA record for credits",
+    "image_source": "https://images.nasa.gov/details/hubble-sees-a-behemoth-bleeding-atmosphere-around-a-warm-exoplanet_19125041621_o"
+  },
+  {
+    "slug": "constellations",
+    "category": "Constellations",
+    "title": "Patterns in the night sky",
+    "text": "Constellations are defined regions of the sky. Familiar star patterns are apparent groupings seen from Earth, and their stars can lie at very different distances. Which patterns are visible depends on location and time of year.",
+    "source": "https://science.nasa.gov/universe/stars/",
+    "creator": "CosmicLens editorial summary",
+    "image": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000151/GSFC_20171208_Archive_e000151~small.jpg",
+    "image_credit": "See NASA record for credits",
+    "image_source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000151"
+  },
+  {
+    "slug": "solar-system",
+    "category": "Solar System",
+    "title": "The solar system",
+    "text": "The solar system includes the Sun, planets, moons, dwarf planets, asteroids and comets. The Sun's gravity holds the system together. Many small bodies preserve clues to the early history of the solar system.",
+    "source": "https://science.nasa.gov/solar-system/",
+    "creator": "CosmicLens editorial summary",
+    "image": "https://images-assets.nasa.gov/image/s31-10-023/s31-10-023~medium.jpg",
+    "image_credit": "See NASA record for credits",
+    "image_source": "https://images.nasa.gov/details/s31-10-023"
+  },
+  {
+    "slug": "deep-space",
+    "category": "Deep Space",
+    "title": "Looking into deep space",
+    "text": "Light travels at a finite speed, so observing a distant galaxy means seeing it as it was when the light left. Astronomers combine observations at different wavelengths to study material and processes that are invisible in ordinary visible light.",
+    "source": "https://science.nasa.gov/universe/",
+    "creator": "CosmicLens editorial summary",
+    "image": "https://images-assets.nasa.gov/image/PIA01280/PIA01280~thumb.jpg",
+    "image_credit": "NASA/JPL/STScI",
+    "image_source": "https://images.nasa.gov/details/PIA01280"
+  }
+]

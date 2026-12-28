@@ -1,0 +1,317 @@
+{
+  "cmb": {
+    "title": "A Measurement of Excess Antenna Temperature at 4080 Mc/s.",
+    "authors": [
+      "A. A. Penzias",
+      "R. W. Wilson"
+    ],
+    "year": 1965,
+    "journal": "The Astrophysical Journal",
+    "doi": "10.1086/148307",
+    "url": "https://doi.org/10.1086/148307",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "steady": {
+    "title": "The Steady-State Theory of the Expanding Universe",
+    "authors": [
+      "H. Bondi",
+      "T. Gold"
+    ],
+    "year": 1948,
+    "journal": "Monthly Notices of the Royal Astronomical Society",
+    "doi": "10.1093/mnras/108.3.252",
+    "url": "https://doi.org/10.1093/mnras/108.3.252",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "inflation": {
+    "title": "Inflationary universe: A possible solution to the horizon and flatness problems",
+    "authors": [
+      "Alan H. Guth"
+    ],
+    "year": 1981,
+    "journal": "Physical Review D",
+    "doi": "10.1103/physrevd.23.347",
+    "url": "https://doi.org/10.1103/PhysRevD.23.347",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "gr": {
+    "title": "Die Grundlage der allgemeinen Relativitätstheorie",
+    "authors": [
+      "A. Einstein"
+    ],
+    "year": 1916,
+    "journal": "Annalen der Physik",
+    "doi": "10.1002/andp.19163540702",
+    "url": "https://doi.org/10.1002/andp.19163540702",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "sr": {
+    "title": "Zur Elektrodynamik bewegter Körper",
+    "authors": [
+      "A. Einstein"
+    ],
+    "year": 1905,
+    "journal": "Annalen der Physik",
+    "doi": "10.1002/andp.19053221004",
+    "url": "https://doi.org/10.1002/andp.19053221004",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "strings": {
+    "title": "Construction of a crossing-simmetric, Regge-behaved amplitude for linearly rising trajectories",
+    "authors": [
+      "G. Veneziano"
+    ],
+    "year": 1968,
+    "journal": "Il Nuovo Cimento A",
+    "doi": "10.1007/bf02824451",
+    "url": "https://doi.org/10.1007/BF02824451",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "lqg": {
+    "title": "Knot Theory and Quantum Gravity",
+    "authors": [
+      "Carlo Rovelli",
+      "Lee Smolin"
+    ],
+    "year": 1988,
+    "journal": "Physical Review Letters",
+    "doi": "10.1103/physrevlett.61.1155",
+    "url": "https://doi.org/10.1103/PhysRevLett.61.1155",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "wormhole": {
+    "title": "Wormholes in spacetime and their use for interstellar travel: A tool for teaching general relativity",
+    "authors": [
+      "Michael S. Morris",
+      "Kip S. Thorne"
+    ],
+    "year": 1988,
+    "journal": "American Journal of Physics",
+    "doi": "10.1119/1.15620",
+    "url": "https://doi.org/10.1119/1.15620",
+    "abstract": "Rapid interstellar travel by means of spacetime wormholes is described in a way that is useful for teaching elementary general relativity. The description touches base with Carl Sagan’s novel Contact, which, unlike most science fiction novels, treats such travel in a manner that accords with the best 1986 knowledge of the laws of physics. Many obje",
+    "kind": "publication"
+  },
+  "hawking": {
+    "title": "Particle creation by black holes",
+    "authors": [
+      "S. W. Hawking"
+    ],
+    "year": 1975,
+    "journal": "Communications In Mathematical Physics",
+    "doi": "10.1007/bf02345020",
+    "url": "https://doi.org/10.1007/BF02345020",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "information": {
+    "title": "Breakdown of predictability in gravitational collapse",
+    "authors": [
+      "S. W. Hawking"
+    ],
+    "year": 1976,
+    "journal": "Physical Review D",
+    "doi": "10.1103/physrevd.14.2460",
+    "url": "https://doi.org/10.1103/PhysRevD.14.2460",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "stellar": {
+    "title": "On the Relation between the Masses and Luminosities of the Stars.: (Plate 8.)",
+    "authors": [
+      "A. S. Eddington"
+    ],
+    "year": 1924,
+    "journal": "Monthly Notices of the Royal Astronomical Society",
+    "doi": "10.1093/mnras/84.5.308",
+    "url": "https://doi.org/10.1093/mnras/84.5.308",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "mond": {
+    "title": "A modification of the Newtonian dynamics as a possible alternative to the hidden mass hypothesis",
+    "authors": [
+      "M. Milgrom"
+    ],
+    "year": 1983,
+    "journal": "The Astrophysical Journal",
+    "doi": "10.1086/161130",
+    "url": "https://doi.org/10.1086/161130",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "waves": {
+    "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
+    "authors": [
+      "B. P. Abbott",
+      "R. Abbott",
+      "T. D. Abbott",
+      "M. R. Abernathy",
+      "F. Acernese",
+      "K. Ackley",
+      "C. Adams",
+      "T. Adams",
+      "P. Addesso",
+      "R. X. Adhikari",
+      "V. B. Adya",
+      "C. Affeldt"
+    ],
+    "year": 2016,
+    "journal": "Physical Review Letters",
+    "doi": "10.1103/physrevlett.116.061102",
+    "url": "https://doi.org/10.1103/PhysRevLett.116.061102",
+    "abstract": "On September 14, 2015 at 09:50:45 UTC the two detectors of the Laser Interferometer Gravitational-Wave Observatory simultaneously observed a transient gravitational-wave signal. The signal sweeps upwards in frequency from 35 to 250 Hz with a peak gravitational-wave strain of 1.0 × 10 − 21 . It matches the waveform predicted by general relativity fo",
+    "kind": "publication"
+  },
+  "quantum": {
+    "title": "The fundamental equations of quantum mechanics",
+    "authors": [
+      "Paul Adrien Maurice Dirac"
+    ],
+    "year": 1925,
+    "journal": "Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character",
+    "doi": "10.1098/rspa.1925.0150",
+    "url": "https://doi.org/10.1098/rspa.1925.0150",
+    "abstract": "Abstract It is well known that the experimental facts of atomic physics necessitate a departure from the classical theory of electrodynamics in the description of atomic phenomena. This departure takes the form, in Bohr’s theory, of the special assumptions of the existence of stationary states of an atom, in which it does not radiate, and of certai",
+    "kind": "publication"
+  },
+  "energy": {
+    "title": "Observational Evidence from Supernovae for an Accelerating Universe and a Cosmological Constant",
+    "authors": [
+      "Adam G. Riess",
+      "Alexei V. Filippenko",
+      "Peter Challis",
+      "Alejandro Clocchiatti",
+      "Alan Diercks",
+      "Peter M. Garnavich",
+      "Ron L. Gilliland",
+      "Craig J. Hogan",
+      "Saurabh Jha",
+      "Robert P. Kirshner",
+      "B. Leibundgut",
+      "M. M. Phillips"
+    ],
+    "year": 1998,
+    "journal": "The Astronomical Journal",
+    "doi": "10.1086/300499",
+    "url": "https://doi.org/10.1086/300499",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "m": {
+    "title": "String Theory Dynamics In Various Dimensions",
+    "authors": [
+      "Edward Witten"
+    ],
+    "year": 1995,
+    "journal": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/hep-th/9503124",
+    "abstract": null,
+    "kind": "preprint"
+  },
+  "multiverse": {
+    "title": "Eternal inflation and the present universe",
+    "authors": [
+      "Alexander Vilenkin"
+    ],
+    "year": 1999,
+    "journal": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/gr-qc/9911087",
+    "abstract": null,
+    "kind": "preprint"
+  },
+  "nasa-cosmos": {
+    "title": "Early Universe",
+    "authors": [
+      "NASA Science"
+    ],
+    "year": null,
+    "journal": null,
+    "doi": null,
+    "url": "https://science.nasa.gov/mission/webb/early-universe/",
+    "abstract": null,
+    "kind": "educational"
+  },
+  "nasa-dark": {
+    "title": "Dark Matter",
+    "authors": [
+      "NASA Science"
+    ],
+    "year": null,
+    "journal": null,
+    "doi": null,
+    "url": "https://science.nasa.gov/dark-matter/",
+    "abstract": null,
+    "kind": "educational"
+  },
+  "nasa-energy": {
+    "title": "What is Dark Energy?",
+    "authors": [
+      "NASA Science"
+    ],
+    "year": null,
+    "journal": null,
+    "doi": null,
+    "url": "https://science.nasa.gov/dark-energy/",
+    "abstract": null,
+    "kind": "educational"
+  },
+  "nasa-planets": {
+    "title": "Planetary Systems",
+    "authors": [
+      "NASA Science"
+    ],
+    "year": null,
+    "journal": null,
+    "doi": null,
+    "url": "https://science.nasa.gov/universe/stars/planetary-system/",
+    "abstract": null,
+    "kind": "educational"
+  },
+  "nasa-holes": {
+    "title": "Frequently Asked Questions on Black Holes",
+    "authors": [
+      "NASA Science"
+    ],
+    "year": null,
+    "journal": null,
+    "doi": null,
+    "url": "https://science.nasa.gov/apod/frequently-asked-questions-faqs-on-black-holes/",
+    "abstract": null,
+    "kind": "educational"
+  },
+  "lemaitre": {
+    "title": "Republication of: A homogeneous universe of constant mass and increasing radius accounting for the radial velocity of extra-galactic nebulae",
+    "authors": [
+      "Georges Lemaître"
+    ],
+    "year": 2013,
+    "journal": "General Relativity and Gravitation",
+    "doi": "10.1007/s10714-013-1548-3",
+    "url": "https://doi.org/10.1007/s10714-013-1548-3",
+    "abstract": null,
+    "kind": "publication"
+  },
+  "rotation": {
+    "title": "Rotation of the Andromeda Nebula from a Spectroscopic Survey of Emission Regions",
+    "authors": [
+      "Vera C. Rubin",
+      "W. Kent, Jr. Ford"
+    ],
+    "year": 1970,
+    "journal": "The Astrophysical Journal",
+    "doi": "10.1086/150317",
+    "url": "https://doi.org/10.1086/150317",
+    "abstract": null,
+    "kind": "publication"
+  }
+}
