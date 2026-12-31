@@ -87,7 +87,7 @@ class MediaStorage:
         self.settings = settings
         self.root = Path(settings.upload_path).resolve()
         configured = bool(settings.cloudinary_url.get_secret_value())
-        self.cloud = settings.storage_mode == "cloudinary" or (settings.storage_mode == "auto" and configured)
+        self.cloud = settings.storage_mode == "cloudinary" or (settings.storage_mode == "auto" and (configured or settings.app_env == "production"))
 
     def cloud_options(self) -> dict:
         parsed = urlsplit(self.settings.cloudinary_url.get_secret_value())
@@ -103,7 +103,7 @@ class MediaStorage:
             try:
                 response = cloudinary.uploader.upload(io.BytesIO(data), public_id=f"cosmiclens/{key}",
                     type="authenticated", resource_type="image", format="jpg", overwrite=False, **options)
-                return {"backend": "cloudinary", "key": response["public_id"], "format": response["format"]}
+                return {"backend": "cloudinary", "key": response["public_id"], "format": response["format"], "secure_url": response.get("secure_url")}
             except (CloudinaryError, TransportError, OSError, ValueError, KeyError, TypeError):
                 raise HTTPException(502, "Cloud image storage is unavailable") from None
         try:
@@ -120,7 +120,7 @@ class MediaStorage:
             try:
                 result = cloudinary.uploader.upload(io.BytesIO(data), public_id=f"cosmiclens/{key}",
                     type="authenticated", resource_type="image", overwrite=False, **self.cloud_options())
-                return {"backend": "cloudinary", "key": result["public_id"], "format": result["format"]}
+                return {"backend": "cloudinary", "key": result["public_id"], "format": result["format"], "secure_url": result.get("secure_url")}
             except (CloudinaryError, TransportError, OSError, ValueError, KeyError, TypeError):
                 raise HTTPException(502, "Cloud image storage is unavailable") from None
         try:

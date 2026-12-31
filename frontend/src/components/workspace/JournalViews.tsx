@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/AuthProvider";
-import { LocationPicker } from "@/components/LocationPicker";
+import { LocationPicker, LocationSummary } from "@/components/LocationPicker";
 import { CelestialDoodle } from "@/components/CelestialScene";
 import { CelestialImage } from "@/components/CelestialImage";
 import { apiBase } from "@/lib/api";
@@ -50,7 +50,8 @@ function MemoryForm({ existing, id, onDone }: { existing?: MemoryFields; id?: st
     request<ImageMetadata>("/api/discoveries/metadata", { method: "POST", body }).then(m => {
       if (!active) return;
       setMetadata(m); setFields(f => ({ ...f, date: f.date || m.capture_date, time: f.time || m.capture_time,
-        latitude: f.latitude ?? m.latitude, longitude: f.longitude ?? m.longitude }));
+        latitude: f.latitude ?? m.latitude, longitude: f.longitude ?? m.longitude,
+        location_source: f.location_source ?? (m.latitude != null && m.longitude != null ? "exif" : null) }));
     }).catch(() => { /* manual entry remains available */ });
     return () => { active = false; URL.revokeObjectURL(url); };
   }, [file, request]);
@@ -82,13 +83,12 @@ function MemoryForm({ existing, id, onDone }: { existing?: MemoryFields; id?: st
       <label>Time<input type="time" value={fields.time ?? ""} onChange={e => change("time", e.target.value || null)}/></label>
       <label>Place<input value={fields.place} maxLength={120} onChange={e => change("place", e.target.value)}/></label>
       <label>City<input value={fields.city} maxLength={100} onChange={e => change("city", e.target.value)}/></label>
-      <label>Latitude<input type="number" step="any" min="-90" max="90" value={fields.latitude ?? ""} onChange={e => change("latitude", e.target.value === "" ? null : Number(e.target.value))}/></label>
-      <label>Longitude<input type="number" step="any" min="-180" max="180" value={fields.longitude ?? ""} onChange={e => change("longitude", e.target.value === "" ? null : Number(e.target.value))}/></label>
+      <label>Latitude<input type="number" step="any" min="-90" max="90" value={fields.latitude ?? ""} onChange={e => setFields(f => ({ ...f, latitude: e.target.value === "" ? null : Number(e.target.value), location_source: "manual" }))}/></label>
+      <label>Longitude<input type="number" step="any" min="-180" max="180" value={fields.longitude ?? ""} onChange={e => setFields(f => ({ ...f, longitude: e.target.value === "" ? null : Number(e.target.value), location_source: "manual" }))}/></label>
       <label>Mood<input value={fields.mood} maxLength={60} onChange={e => change("mood", e.target.value)}/></label>
       <label>Occasion<input value={fields.occasion} maxLength={120} onChange={e => change("occasion", e.target.value)}/></label>
     </div>
-    <LocationPicker latitude={fields.latitude} longitude={fields.longitude}
-      onChange={(latitude, longitude) => setFields(f => ({ ...f, latitude: +latitude.toFixed(4), longitude: +longitude.toFixed(4) }))}/>
+    <LocationPicker value={{ ...fields, location_source: fields.location_source ?? null }} onChange={location => setFields(f => ({ ...f, ...location }))}/>
     <label>Description<textarea value={fields.description} maxLength={4000} onChange={e => change("description", e.target.value)}/></label>
     <label>Personal notes<textarea value={fields.notes} maxLength={4000} onChange={e => change("notes", e.target.value)}/></label>
     <label>Tags, separated by commas<input value={tags} onChange={e => setTags(e.target.value)} maxLength={500}/></label>
@@ -165,6 +165,7 @@ export function JournalDetail({ id }: { id: string }) {
         <a className="text-button" href={`${apiBase}/api/discoveries/${id}/original`} target="_blank" rel="noreferrer">Open original image ↗</a></div>
         <article className="panel stack"><h2>Memory</h2><p>{m.description}</p><h2>Personal notes</h2><p>{m.notes}</p>
           <p>{[m.mood, m.occasion, ...m.tags].filter(Boolean).join(" · ")}</p>
+          <LocationSummary value={m}/>
           {m.latitude != null && m.longitude != null && <a className="text-button" href={`https://www.openstreetmap.org/?mlat=${m.latitude}&mlon=${m.longitude}#map=12/${m.latitude}/${m.longitude}`} target="_blank" rel="noreferrer">View location on map ↗</a>}
           <div className="button-row"><button className="primary-button" onClick={() => setEditing(true)}>Edit</button>
             <button className="secondary-button" onClick={() => void action(false)}>{d.saved ? "Bookmarked" : "Bookmark"}</button>

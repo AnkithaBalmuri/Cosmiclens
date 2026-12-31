@@ -4,9 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { identityRequest } from "@/lib/identity";
 
 export type Analysis = { category: string; visual_description: string; explanation: string; uncertainty: string; method: "vision_model" | "local_pixel_analysis"; possible_identification?: { name: string; source: string; note: string } | null };
-export type MemoryFields = { title: string; date: string | null; time: string | null; place: string; city: string; latitude: number | null; longitude: number | null; description: string; notes: string; tags: string[]; mood: string; occasion: string };
+export type LocationFields = { latitude: number | null; longitude: number | null; place: string; city: string; location_source?: "exif" | "gps" | "map" | "search" | "manual" | null };
+export type MemoryFields = LocationFields & { title: string; date: string | null; time: string | null; place: string; city: string; latitude: number | null; longitude: number | null; description: string; notes: string; tags: string[]; mood: string; occasion: string };
 export type ImageMetadata = { width: number; height: number; format: string; capture_date: string | null; capture_time: string | null; latitude: number | null; longitude: number | null };
-export type Discovery = { id: string; analysis: Analysis | null; saved: boolean; created_at: string; kind: "analysis" | "memory"; memory: MemoryFields | null; metadata: ImageMetadata | null };
+export type Discovery = { id: string; analysis: Analysis | null; saved: boolean; created_at: string; kind: "analysis" | "memory"; memory: MemoryFields | null; metadata: ImageMetadata | null; location?: LocationFields | null };
 export type Citation = { id: string; title: string; page: number | null; url: string | null; excerpt: string };
 export type Answer = { conversation_id: string; answer: string; citations: Citation[]; mode: "groq" | "local_retrieval" };
 export type Knowledge = { slug: string; category: string; title: string; text: string; source: string; creator: string; image?: string; image_credit?: string; image_source?: string };

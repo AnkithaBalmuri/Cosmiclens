@@ -1,19 +1,25 @@
+from __future__ import annotations
+
 import hashlib
 import io
 import json
+import re
+import time
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 
 import numpy as np
 from fastapi import HTTPException
-from fastembed import TextEmbedding
 from pypdf import PdfReader
 
 from app.core.config import Settings
 
 _model_lock = Lock()
-_models: dict[str, TextEmbedding] = {}
+_models: dict[str, object] = {}
+_failures: dict[str, float] = {}
+_index_lock = Lock()
+_editorial_vectors: dict[str, list[dict]] = {}
 
 
 @lru_cache
@@ -26,13 +32,22 @@ def embed(texts: list[str], settings: Settings, query: bool = False) -> list[lis
     try:
         with _model_lock:
             if key not in _models:
-                _models[key] = TextEmbedding(model_name=settings.embedding_model,
-                                             cache_dir=settings.embedding_cache, threads=2)
+                if time.monotonic() - _failures.get(key, float("-inf")) < 60:
+                    raise RuntimeError("Model initialization recently failed")
+                try:
+                    from fastembed import TextEmbedding
+                    _models[key] = TextEmbedding(model_name=settings.embedding_model,
+                        cache_dir=settings.embedding_cache, threads=2,
+                        local_files_only=settings.embedding_local_only)
+                    _failures.pop(key, None)
+                except Exception:
+                    _failures[key] = time.monotonic()
+                    raise
             model = _models[key]
         vectors = model.query_embed(texts) if query else model.passage_embed(texts)
         return [vector.tolist() for vector in vectors]
-    except Exception:  # noqa: BLE001 - embedding runtimes expose multiple provider-specific errors
-        raise HTTPException(503, "Embedding model is unavailable. Check model configuration and cache access.") from None
+    except Exception:  # noqa: BLE001 - model runtimes raise provider-specific exceptions
+        raise HTTPException(503, "Semantic search is temporarily unavailable") from None
 
 
 def extract_pages(raw: bytes, extension: str) -> list[tuple[int, str]]:
@@ -98,21 +113,98 @@ def ensure_knowledge(db, settings: Settings) -> None:
             }}, upsert=True)
 
 
-def retrieve(db, owner_id, question: str, settings: Settings, limit: int = 5) -> list[dict]:
-    ensure_knowledge(db, settings)
-    query = np.asarray(embed([question], settings, query=True)[0], dtype=np.float32)
-    norm = float(np.linalg.norm(query))
-    candidates = list(db.knowledge_vectors.find({"model": settings.embedding_model}))
-    candidates += list(db.document_chunks.find({"owner_id": owner_id, "model": settings.embedding_model}).limit(10000))
-    candidates += list(db.saved_space_updates.find({"owner_id": owner_id, "model": settings.embedding_model}).limit(500))
+_STOP = {"a", "an", "the", "is", "are", "was", "were", "what", "how", "why", "when", "where",
+             "does", "do", "can", "could", "would", "tell", "me", "about", "explain", "happens",
+             "happen", "of", "to", "in", "on", "and", "or", "for", "with", "from", "it", "its",
+             "this", "that", "science", "please"}
+_ALIASES = {"form": "formation", "formed": "formation", "forming": "formation", "forms": "formation",
+            "blackholes": "blackhole", "galaxies": "galaxy", "stars": "star",
+            "holes": "hole", "radiation": "radiation", "nebulas": "nebula", "nebulae": "nebula"}
+
+def terms(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower().replace("black holes", "black hole"))
+    return {_ALIASES.get(w, w) for w in words if w not in _STOP and len(w) > 2}
+
+@lru_cache
+def editorial_items() -> tuple[dict, ...]:
+    from app.services.theory_catalog import catalog
+    theories = [{"slug": "theory-" + t["slug"], "title": t["name"], "category": t["category"],
+                 "source": t["references"][0]["url"] if t["references"] else None,
+                 "text": " ".join([t["beginner"], t["advanced"], " ".join(t["principles"]),
+                                   t["evidence"], t["limitations"]])} for t in catalog()]
+    return (*knowledge(), *theories)
+
+def lexical_rank(items: list[dict], question: str, limit: int) -> list[dict]:
+    query = terms(question)
+    if not query:
+        return []
     ranked = []
-    for item in candidates:
-        vector = np.asarray(item["embedding"], dtype=np.float32)
-        if vector.shape != query.shape:
+    for item in items:
+        title = terms(item.get("title", ""))
+        category = terms(item.get("category", "") + " " + item.get("topic", ""))
+        body = terms(item.get("text", ""))
+        overlap = query & (title | category | body)
+        if not overlap:
             continue
-        denominator = norm * float(np.linalg.norm(vector))
-        score = float(np.dot(query, vector) / denominator) if denominator else 0
-        if score >= 0.30:
-            ranked.append((score, item))
+        score = 5 * len(query & title) + 2 * len(query & category) + len(query & body)
+        if len(overlap) < len(query) / 2:
+            score *= 0.5
+        ranked.append((score, item))
     ranked.sort(key=lambda pair: pair[0], reverse=True)
     return [item for _, item in ranked[:limit]]
+
+def editorial_vectors(settings: Settings) -> list[dict]:
+    key = settings.embedding_model + "|" + str(Path(settings.embedding_cache).resolve())
+    with _index_lock:
+        if key not in _editorial_vectors:
+            items = editorial_items()
+            vectors = embed([item["text"] for item in items], settings)
+            if len(_editorial_vectors) >= 4:
+                _editorial_vectors.clear()
+            _editorial_vectors[key] = [{**item, "embedding": vector}
+                for item, vector in zip(items, vectors, strict=True)]
+        return _editorial_vectors[key]
+
+
+def retrieve(db, owner_id, question: str, settings: Settings, limit: int = 5) -> list[dict]:
+    # The lexical index is always available, including for documents without vectors.
+    documents = list(db.document_chunks.find({"owner_id": owner_id}).limit(10000))
+    saved = list(db.saved_space_updates.find({"owner_id": owner_id}).limit(500))
+    lexical = lexical_rank([*editorial_items(), *documents, *saved], question, limit)
+    try:
+        query = np.asarray(embed([question], settings, query=True)[0], dtype=np.float32)
+        norm = float(np.linalg.norm(query))
+        # Use existing vectors without forcing a full corpus re-index on a request.
+        candidates = list(db.knowledge_vectors.find({"model": settings.embedding_model}))
+        if not candidates:
+            candidates = editorial_vectors(settings)
+        candidates += [item for item in [*documents, *saved] if item.get("model") == settings.embedding_model]
+        ranked = []
+        for item in candidates:
+            if "embedding" not in item:
+                continue
+            vector = np.asarray(item["embedding"], dtype=np.float32)
+            if vector.shape != query.shape:
+                continue
+            denominator = norm * float(np.linalg.norm(vector))
+            score = float(np.dot(query, vector) / denominator) if denominator else 0
+            if score >= 0.45:
+                ranked.append((score, item))
+        ranked.sort(key=lambda pair: pair[0], reverse=True)
+        if not lexical:
+            return [item for _, item in ranked[:limit]]
+        # Prefer exact topic matches; semantic results can fill remaining slots.
+        results = list(lexical)
+        seen = {(i.get("title"), i.get("text")) for i in results}
+        for _, item in ranked:
+            identity = (item.get("title"), item.get("text"))
+            if len(results) >= limit:
+                break
+            if identity not in seen:
+                results.append(item)
+                seen.add(identity)
+        return results
+    except HTTPException as exc:
+        if exc.status_code != 503:
+            raise
+        return lexical

@@ -1,6 +1,5 @@
 import hashlib
 import re
-import uuid
 from pathlib import Path
 
 from bson import ObjectId
@@ -39,7 +38,7 @@ def discovery_view(record) -> DiscoveryView:
     return DiscoveryView(id=str(record["_id"]), analysis=record.get("analysis"),
                          saved=record["saved"], created_at=record["created_at"],
                          kind=record.get("kind", "analysis"), memory=record.get("memory"),
-                         metadata=record.get("metadata"))
+                         metadata=record.get("metadata"), location=record.get("location"))
 
 
 class Workspace:
@@ -49,7 +48,7 @@ class Workspace:
         self.settings = settings
         self.media = MediaStorage(settings)
 
-    def create_discovery(self, owner, raw: bytes, use_ai: bool) -> DiscoveryView:
+    def create_discovery(self, owner, raw: bytes, use_ai: bool, location=None) -> DiscoveryView:
         metadata = image_metadata(raw)
         image = prepare_image(raw)
         analysis = analyse_vision(image, self.settings) if use_ai else pixel_analysis(image)
@@ -59,7 +58,11 @@ class Workspace:
         except Exception:
             self.media.delete(ref)
             raise
-        record = {"owner_id": owner, "image": ref, "original": original, "analysis": analysis.model_dump(), "saved": False,
+        if (location is None or not any([location.latitude is not None, location.longitude is not None, location.place, location.city])) and metadata.get("latitude") is not None and metadata.get("longitude") is not None:
+            from app.schemas.explorer import LocationFields
+            location = LocationFields(latitude=metadata["latitude"], longitude=metadata["longitude"], location_source="exif")
+        record = {"owner_id": owner, "image": ref, "original": original, "analysis": analysis.model_dump(),
+                  "location": location.model_dump(mode="json") if location else None, "saved": False,
                   "kind": "analysis", "metadata": metadata,
                   "created_at": now(), "updated_at": now()}
         try:
@@ -72,6 +75,8 @@ class Workspace:
 
     def create_memory(self, owner, raw: bytes, fields: MemoryFields) -> DiscoveryView:
         metadata = image_metadata(raw)
+        if fields.latitude is None and fields.longitude is None and metadata.get("latitude") is not None and metadata.get("longitude") is not None:
+            fields = fields.model_copy(update={"latitude": metadata["latitude"], "longitude": metadata["longitude"], "location_source": "exif"})
         display = prepare_image(raw)
         original = self.media.put_original(raw, metadata["format"])
         try:
@@ -144,27 +149,25 @@ class Workspace:
             raise HTTPException(409, "Document limit reached")
         pages = extract_pages(raw, extension)
         chunks = chunk_pages(pages, self.settings.chunk_size, self.settings.chunk_overlap)
-        vectors = embed([chunk["text"] for chunk in chunks], self.settings)
+        try:
+            vectors = embed([chunk["text"] for chunk in chunks], self.settings)
+        except HTTPException as exc:
+            if exc.status_code != 503:
+                raise
+            vectors = [None] * len(chunks)
         doc_id = ObjectId()
-        key = uuid.uuid4().hex
-        path = self.research_root() / key
-        path.write_bytes(raw)
-        record = {"_id": doc_id, "owner_id": owner, "title": title, "checksum": checksum, "file_key": key,
+        record = {"_id": doc_id, "owner_id": owner, "title": title, "checksum": checksum, "file_data": raw,
                   "extension": extension, "topic": topic, "chunk_count": len(chunks), "created_at": now(), "updated_at": now()}
         def insert(session):
             self.db.research_documents.insert_one(record.copy(), session=session)
             self.db.document_chunks.insert_many([{"owner_id": owner, "document_id": doc_id,
                 "title": title, "topic": topic, "page": chunk["page"], "chunk_id": index, "text": chunk["text"],
-                "model": self.settings.embedding_model, "embedding": vector}
+                "model": self.settings.embedding_model if vector is not None else None, "embedding": vector}
                 for index, (chunk, vector) in enumerate(zip(chunks, vectors, strict=True))], session=session)
         try:
             self.database.transaction(insert)
         except DuplicateKeyError:
-            path.unlink(missing_ok=True)
             raise HTTPException(409, "This document has already been added") from None
-        except Exception:
-            path.unlink(missing_ok=True)
-            raise
         return DocumentView(id=str(doc_id), title=title, created_at=record["created_at"], chunk_count=len(chunks))
 
     def delete_document(self, owner, value: str) -> None:
@@ -173,7 +176,7 @@ class Workspace:
             self.db.document_chunks.delete_many({"owner_id": owner, "document_id": record["_id"]}, session=session)
             self.db.research_documents.delete_one({"owner_id": owner, "_id": record["_id"]}, session=session)
         self.database.transaction(remove)
-        key = record["file_key"]
+        key = record.get("file_key", "")
         if re.fullmatch(r"[0-9a-f]{32}", key):
             (self.research_root() / key).unlink(missing_ok=True)
 
@@ -193,7 +196,10 @@ class Workspace:
             discovery_id = str(previous["_id"]) if previous else None
         discovery = owned(self.db.discoveries, discovery_id, owner) if discovery_id else None
         prior = next((m["text"] for m in reversed(history) if m["role"] == "user"), "")
-        items = retrieve(self.db, owner, f"{prior[:500]} {question}".strip(), self.settings)
+        search_question = question
+        if prior and re.search(r"\b(it|its|they|them|that|those)\b", question, re.IGNORECASE) and len(question.split()) < 9:
+            search_question = f"{question} {prior[:300]}"
+        items = retrieve(self.db, owner, search_question, self.settings)
         sources = []
         if not theory_slug and conversation:
             theory_slug = conversation.get("theory_slug")

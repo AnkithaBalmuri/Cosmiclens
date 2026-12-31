@@ -5,9 +5,16 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, Response, Uploa
 from pydantic import ValidationError
 
 from app.core.auth import CsrfSessionDep, DatabaseDep, SessionDep, SettingsDep, rate_limit
-from app.schemas.explorer import Answer, AskRequest, DiscoveryView, DocumentView, MemoryFields
+from app.schemas.explorer import (
+    Answer,
+    AskRequest,
+    DiscoveryView,
+    DocumentView,
+    LocationFields,
+    MemoryFields,
+)
 from app.services import nasa
-from app.services.media import MAX_IMAGE_BYTES, image_metadata
+from app.services.media import MAX_IMAGE_BYTES, MediaStorage, image_metadata
 from app.services.retrieval import knowledge
 from app.services.workspace import Workspace, owned
 
@@ -16,11 +23,9 @@ router = APIRouter(prefix="/api", tags=["explorer"])
 
 @router.get("/explorer/config")
 def capabilities(session: SessionDep, settings: SettingsDep):
-    configured_cloud = bool(settings.cloudinary_url.get_secret_value())
     return {"vision_configured": bool(settings.groq_api_key.get_secret_value() and settings.groq_vision_model),
             "assistant_mode": "groq" if settings.groq_api_key.get_secret_value() else "local_retrieval",
-            "storage": "cloudinary" if settings.storage_mode == "cloudinary" or
-            (settings.storage_mode == "auto" and configured_cloud) else "local"}
+            "storage": "cloudinary" if MediaStorage(settings).cloud else "local"}
 
 
 @router.get("/space/library")
@@ -42,14 +47,24 @@ def search(q: Annotated[str, Query(min_length=2, max_length=100)]):
 
 @router.post("/discoveries", response_model=DiscoveryView, status_code=201)
 def upload_discovery(session: CsrfSessionDep, database: DatabaseDep, settings: SettingsDep,
-                     file: Annotated[UploadFile, File()], use_ai: Annotated[bool, Form()] = False):
+                     file: Annotated[UploadFile, File()], use_ai: Annotated[bool, Form()] = False,
+                     location: Annotated[str | None, Form(max_length=1500)] = None):
     rate_limit(database, "image-upload", str(session.user_id), 20)
-    return Workspace(database, settings).create_discovery(session.user_id, file.file.read(MAX_IMAGE_BYTES + 1), use_ai)
+    return Workspace(database, settings).create_discovery(session.user_id, file.file.read(MAX_IMAGE_BYTES + 1), use_ai, location_fields(location))
 
 
 @router.post("/discoveries/metadata")
 def metadata(session: CsrfSessionDep, file: Annotated[UploadFile, File()]):
     return image_metadata(file.file.read(MAX_IMAGE_BYTES + 1))
+
+
+def location_fields(value: str | None) -> LocationFields | None:
+    if not value:
+        return None
+    try:
+        return LocationFields.model_validate_json(value)
+    except ValidationError:
+        raise HTTPException(422, "Check the location fields.") from None
 
 
 def memory_fields(value: str) -> MemoryFields:
@@ -125,7 +140,7 @@ def upload_document(session: CsrfSessionDep, database: DatabaseDep, settings: Se
 @router.get("/research/documents", response_model=list[DocumentView])
 def documents(session: SessionDep, database: DatabaseDep):
     return [DocumentView(id=str(d["_id"]), title=d["title"], created_at=d["created_at"], chunk_count=d["chunk_count"])
-            for d in database.get().research_documents.find({"owner_id": session.user_id}).sort("created_at", -1).limit(100)]
+            for d in database.get().research_documents.find({"owner_id": session.user_id}, {"file_data": 0}).sort("created_at", -1).limit(100)]
 
 
 @router.delete("/research/documents/{value}", status_code=204)

@@ -108,5 +108,93 @@
     "image": "https://images-assets.nasa.gov/image/PIA01280/PIA01280~thumb.jpg",
     "image_credit": "NASA/JPL/STScI",
     "image_source": "https://images.nasa.gov/details/PIA01280"
+  },
+  {
+    "slug": "black-hole-basics",
+    "title": "Black holes",
+    "category": "Black Holes",
+    "text": "A black hole is a region of spacetime from which light cannot escape once it crosses the event horizon. Stellar-mass black holes can form when the core of a massive star collapses. Astronomers detect black holes through nearby stellar motion, hot accreting gas and gravitational waves. The bright disk is outside the horizon.",
+    "source": "https://science.nasa.gov/universe/black-holes/",
+    "creator": "CosmicLens editorial summary"
+  },
+  {
+    "slug": "event-horizon",
+    "title": "Event horizons and singularities",
+    "category": "Black Holes",
+    "text": "The event horizon is a boundary in spacetime, not a solid surface. Light emitted from inside cannot reach distant observers. Classical general relativity predicts a singularity inside under broad conditions. The singularity may indicate that a more complete quantum theory of gravity is needed; its physical nature is unknown.",
+    "source": "https://science.nasa.gov/universe/black-holes/anatomy/",
+    "creator": "CosmicLens editorial summary"
+  },
+  {
+    "slug": "hawking-radiation",
+    "title": "Hawking radiation",
+    "category": "Black Holes",
+    "text": "Quantum field theory in curved spacetime predicts that black holes emit thermal radiation. Smaller black holes are hotter in this description. The effect is extremely faint for known astrophysical black holes and has not been directly detected from them.",
+    "source": "https://science.nasa.gov/universe/glossary/",
+    "creator": "CosmicLens editorial summary"
+  },
+  {
+    "slug": "neutron-stars",
+    "title": "Neutron stars",
+    "category": "Stars",
+    "text": "A neutron star is the dense remnant of a massive star whose core collapsed during a supernova. It can contain more mass than the Sun in a sphere roughly the size of a city. Pressure from dense nuclear matter helps resist further collapse. Some remnants instead become black holes.",
+    "source": "https://science.nasa.gov/universe/stars/types/",
+    "creator": "CosmicLens editorial summary"
+  },
+  {
+    "slug": "pulsars",
+    "title": "Pulsars",
+    "category": "Stars",
+    "text": "Pulsars are rotating neutron stars whose beams of radiation sweep past Earth, producing regular pulses like a lighthouse. Their strong magnetic fields help generate the emission. Precise timing lets astronomers study extreme matter and gravity.",
+    "source": "https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-pulsars/",
+    "creator": "CosmicLens editorial summary"
+  },
+  {
+    "slug": "milky-way",
+    "title": "Milky Way galaxy",
+    "category": "Galaxies",
+    "text": "The Milky Way is the barred spiral galaxy containing the Sun. It has a central bulge, a disk with spiral arms and a surrounding halo. Stars and gas orbit its center, where the supermassive black hole Sagittarius A* resides.",
+    "source": "https://science.nasa.gov/universe/galaxies/",
+    "creator": "CosmicLens editorial summary"
+  },
+  {
+    "slug": "cmb",
+    "title": "Cosmic microwave background",
+    "category": "Cosmology",
+    "text": "The cosmic microwave background is relic light from the early hot universe. When the universe cooled enough for neutral atoms to form, light could travel freely. Expansion stretched its wavelengths into microwaves. Small temperature variations record early density differences.",
+    "source": "https://science.nasa.gov/universe/glossary/",
+    "creator": "CosmicLens editorial summary"
+  },
+  {
+    "slug": "dark-matter-basics",
+    "title": "Dark matter",
+    "category": "Cosmology",
+    "text": "Dark matter is inferred from gravitational effects including galaxy rotation and gravitational lensing. It does not emit or absorb light in the way ordinary luminous matter does. Its particle identity remains unknown.",
+    "source": "https://science.nasa.gov/universe/glossary/",
+    "creator": "CosmicLens editorial summary"
+  },
+  {
+    "slug": "dark-energy-basics",
+    "title": "Dark energy",
+    "category": "Cosmology",
+    "text": "Dark energy is the name for the component associated with the accelerated expansion of the universe in the standard cosmological model. Observations of distant supernovae helped reveal acceleration. Its physical origin is still uncertain.",
+    "source": "https://science.nasa.gov/universe/glossary/",
+    "creator": "CosmicLens editorial summary"
+  },
+  {
+    "slug": "big-bang-basics",
+    "title": "Big Bang theory",
+    "category": "Cosmology",
+    "text": "The Big Bang model describes a universe that was once hotter and denser and has expanded and cooled. Galaxy redshifts, the cosmic microwave background and primordial light elements support this picture. It does not by itself explain an absolute beginning or what preceded the hot phase.",
+    "source": "https://science.nasa.gov/universe/glossary/",
+    "creator": "CosmicLens editorial summary"
+  },
+  {
+    "slug": "gravitational-waves",
+    "title": "Gravitational waves",
+    "category": "Cosmology",
+    "text": "Gravitational waves are changes in spacetime geometry that travel at the speed of light. Merging black holes and neutron stars can produce waves detectable through tiny changes in laser interferometer arm lengths. Waveforms carry information about the masses and motion of their sources.",
+    "source": "https://science.nasa.gov/universe/glossary/",
+    "creator": "CosmicLens editorial summary"
   }
 ]

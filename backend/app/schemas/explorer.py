@@ -3,7 +3,7 @@ from datetime import datetime
 from datetime import time as TimeType
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Category = Literal["Galaxies", "Nebulae", "Stars", "Planets", "Black Holes", "Supernovae",
                    "Exoplanets", "Constellations", "Solar System", "Deep Space", "Unclassified"]
@@ -28,6 +28,20 @@ class Analysis(Strict):
     possible_identification: PossibleIdentification | None = None
 
 
+class LocationFields(Strict):
+    place: str = Field(default="", max_length=120)
+    city: str = Field(default="", max_length=100)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    location_source: Literal["exif", "gps", "map", "search", "manual"] | None = None
+
+    @model_validator(mode="after")
+    def coordinates_together(self):
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Latitude and longitude must be supplied together")
+        return self
+
+
 class DiscoveryView(Strict):
     id: str
     analysis: Analysis | None
@@ -36,9 +50,10 @@ class DiscoveryView(Strict):
     kind: Literal["analysis", "memory"] = "analysis"
     memory: "MemoryFields | None" = None
     metadata: dict | None = None
+    location: LocationFields | None = None
 
 
-class MemoryFields(Strict):
+class MemoryFields(LocationFields):
     title: str = Field(default="Untitled sky memory", min_length=1, max_length=120)
     date: DateType | None = None
     time: TimeType | None = None

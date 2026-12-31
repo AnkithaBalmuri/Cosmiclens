@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { CelestialDoodle, CelestialScene } from "@/components/CelestialScene";
 import { CelestialImage } from "@/components/CelestialImage";
+import { LocationPicker, type LocationValue } from "@/components/LocationPicker";
 import { SpaceIcon } from "@/components/SpaceIcon";
 import { formatDate, useRemote, type Discovery, type Highlight, type Knowledge, type NasaImage } from "@/lib/workspace";
 import { ActionLink, DiscoveryCard, Heading, Loading, Notice } from "./Shared";
@@ -73,6 +74,7 @@ export function AnalysisUpload() {
   const { request } = useAuth();
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
+  const [location, setLocation] = useState<LocationValue>({ latitude: null, longitude: null, place: "", city: "", location_source: null });
   const [preview, setPreview] = useState("");
   const [useAi, setUseAi] = useState(false);
   const config = useRemote<{ vision_configured: boolean; storage: string }>("/api/explorer/config");
@@ -88,12 +90,22 @@ export function AnalysisUpload() {
     if (f && (!["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 8 * 1024 * 1024)) {
       setError("Choose a JPEG, PNG or WebP image up to 8 MB."); return;
     }
-    setError(""); setFile(f);
+    setError(""); setLocation({ latitude: null, longitude: null, place: "", city: "", location_source: null }); setFile(f);
   }
+  useEffect(() => {
+    if (!file) return;
+    let active = true;
+    const body = new FormData(); body.set("file", file);
+    void request<import("@/lib/workspace").ImageMetadata>("/api/discoveries/metadata", { method: "POST", body })
+      .then(m => { if (active && m.latitude != null && m.longitude != null) setLocation(v =>
+        v.location_source ? v : { ...v, latitude: m.latitude, longitude: m.longitude, location_source: "exif" }); })
+      .catch(() => { /* Location can still be entered manually. */ });
+    return () => { active = false; };
+  }, [file, request]);
   async function submit(e: FormEvent) {
     e.preventDefault(); if (!file) return;
     setBusy(true); setError("");
-    const body = new FormData(); body.set("file", file); body.set("use_ai", String(useAi));
+    const body = new FormData(); body.set("file", file); body.set("use_ai", String(useAi)); body.set("location", JSON.stringify(location));
     try { const d = await request<Discovery>("/api/discoveries", { method: "POST", body }); router.push(`/dashboard/discoveries/${d.id}`); }
     catch (e) { setError(e instanceof Error ? e.message : "Upload failed."); }
     finally { setBusy(false); }
@@ -104,6 +116,15 @@ export function AnalysisUpload() {
         {preview ? <img src={preview} alt="Selected image preview"/> : <><CelestialDoodle kind="planet"/><strong>Choose an image or drop it here</strong><small>JPEG, PNG or WebP · up to 8 MB</small></>}
         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => choose(e.target.files?.[0] ?? null)}/>
       </label>
+      <LocationPicker value={location} onChange={setLocation}/>
+      <label>Place<input value={location.place} maxLength={120} onChange={e => setLocation(v => ({ ...v, place: e.target.value }))}/></label>
+      <label>City<input value={location.city} maxLength={100} onChange={e => setLocation(v => ({ ...v, city: e.target.value }))}/></label>
+      <div className="form-grid">
+        <label>Latitude<input type="number" step="any" min="-90" max="90" value={location.latitude ?? ""}
+          onChange={e => setLocation(v => ({ ...v, latitude: e.target.value === "" ? null : Number(e.target.value), location_source: "manual" }))}/></label>
+        <label>Longitude<input type="number" step="any" min="-180" max="180" value={location.longitude ?? ""}
+          onChange={e => setLocation(v => ({ ...v, longitude: e.target.value === "" ? null : Number(e.target.value), location_source: "manual" }))}/></label>
+      </div>
       <label className="check-label"><input type="checkbox" checked={useAi} disabled={!config.data?.vision_configured} onChange={e => setUseAi(e.target.checked)}/> Use AI vision analysis</label>
       <p className="muted">Local analysis describes image properties. AI vision sends the image to the configured Groq service for a tentative interpretation. Neither verifies an object’s identity.</p>
       {config.error && <Notice error={config.error} retry={config.reload}/>}

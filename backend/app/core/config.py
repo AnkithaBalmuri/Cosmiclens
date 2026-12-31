@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     groq_vision_model: str = "qwen/qwen3.8-27b"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_cache: str = "./data/embeddings"
+    embedding_local_only: bool = True
     upload_path: str = "./data/uploads"
     storage_mode: Literal["auto", "local", "cloudinary"] = "auto"
     chunk_size: int = Field(default=1200, ge=400, le=4000)

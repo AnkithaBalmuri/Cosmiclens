@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { apiBase } from "@/lib/api";
+import { LocationSummary } from "@/components/LocationPicker";
 import { formatDate, useRemote, type Discovery, type Knowledge, type NasaImage } from "@/lib/workspace";
 import { Heading, Loading, Notice } from "./Shared";
 
@@ -38,6 +39,7 @@ export function DiscoveryDetail({ id }: { id: string }) {
           <p>{analysis.possible_identification.name} · unverified visual hypothesis</p>
           <p>{analysis.possible_identification.note}</p><a className="text-button" href={analysis.possible_identification.source} target="_blank" rel="noreferrer">Catalog reference ↗</a></>}
         <div className="notice">{analysis.uncertainty}</div>
+        {data.location && <LocationSummary value={data.location}/>}
         {data.metadata && <p>Image properties · {data.metadata.width} × {data.metadata.height} · {data.metadata.format}
           {data.metadata.capture_date && ` · ${data.metadata.capture_date} ${data.metadata.capture_time ?? ""}`}</p>}
         {data.metadata?.latitude != null && data.metadata.longitude != null &&

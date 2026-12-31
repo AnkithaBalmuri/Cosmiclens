@@ -46,7 +46,7 @@ export function Assistant({ discoveryId, theorySlug }: { discoveryId: string | n
         question: q, conversation_id: conversation, discovery_id: context, theory_slug: theory
       }) });
       setQuestion(""); setConversation(answer.conversation_id); history.reload(); conversations.reload();
-    } catch (e) { setError(e instanceof Error ? e.message : "Question could not be answered."); }
+    } catch { setError("The assistant could not answer right now. Your question is still here; please retry."); }
     finally { setBusy(false); }
   }
   async function remove(id: string) {
@@ -78,6 +78,14 @@ export function Assistant({ discoveryId, theorySlug }: { discoveryId: string | n
           <FormattedText text={m.text}/>{m.role === "assistant" && <><Sources citations={m.citations}/>
             <button type="button" className="text-button" onClick={() => void copyAnswer(m.text)}>Copy answer</button></>}</article>)}</div> :
         <div className="empty-state">Ask about a topic, compare objects, or explore a document in your research library.</div>}
+      {history.data?.length ? (() => {
+        const last = [...history.data].reverse().find(m => m.role === "assistant");
+        const topic = last?.citations[0]?.title;
+        return topic ? <div className="suggested-questions" aria-label="Follow-up questions">
+          {[`What evidence supports ${topic}?`, `What are the limitations of ${topic}?`].map(q =>
+            <button type="button" className="secondary-button" key={q} onClick={() => setQuestion(q)}>{q}</button>)}
+        </div> : null;
+      })() : null}
       <form className="stack" onSubmit={submit}><label htmlFor="question">Your question</label>
         {copyStatus && <p role="status" className="muted">{copyStatus}</p>}
         <textarea id="question" value={question} onChange={e => setQuestion(e.target.value)} minLength={3} maxLength={2000} required placeholder="How do astronomers detect exoplanets?"/>

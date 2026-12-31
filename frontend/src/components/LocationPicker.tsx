@@ -1,35 +1,98 @@
 "use client";
 
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { geocode, type PlaceResult } from "@/lib/geocoding";
 
-const land: number[][][] = [
-  [[-168,70],[-130,72],[-110,60],[-82,52],[-60,48],[-80,25],[-97,18],[-115,30],[-125,49],[-150,60]],
-  [[-81,12],[-65,10],[-48,-2],[-35,-8],[-50,-30],[-69,-55],[-76,-35]],
-  [[-17,36],[10,37],[33,31],[43,12],[51,10],[35,-20],[19,-35],[10,-20],[-5,5],[-17,15]],
-  [[-10,36],[-10,58],[20,71],[45,65],[65,70],[100,76],[140,60],[179,65],[160,47],[140,35],[120,20],[106,1],[96,17],[78,8],[68,24],[43,12],[35,32],[22,40]],
-  [[112,-11],[135,-12],[153,-26],[146,-39],[115,-35]],
-  [[-52,60],[-22,70],[-35,83],[-60,80]],
-];
-const point = ([lon, lat]: number[]) => `${lon + 180},${90 - lat}`;
+const LocationMap = dynamic(() => import("./LocationMap"), { ssr: false, loading: () => <p>Loading map…</p> });
+export type LocationValue = {
+  latitude: number | null; longitude: number | null; place: string; city: string;
+  location_source: "exif" | "gps" | "map" | "search" | "manual" | null;
+};
 
-export function LocationPicker({ latitude, longitude, onChange }: {
-  latitude: number | null; longitude: number | null; onChange: (lat: number, lon: number) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  return <div className="stack">
-    <button type="button" className="secondary-button" onClick={() => setOpen(!open)}>{open ? "Close map" : "Pick location on map"}</button>
-    {open && <><p className="muted">Select an approximate position. Fine-tune the coordinates in the fields above.</p>
-      <svg className="location-map" viewBox="0 0 360 180" role="img" aria-label="World map location picker"
-        onClick={e => {
-          const r = e.currentTarget.getBoundingClientRect();
-          onChange(Math.max(-90, Math.min(90, 90 - (e.clientY - r.top) / r.height * 180)),
-            Math.max(-180, Math.min(180, (e.clientX - r.left) / r.width * 360 - 180)));
-        }}>
-        <rect width="360" height="180" fill="#102946"/>
-        {Array.from({length: 11}, (_, i) => <path key={`x${i}`} d={`M${(i+1)*30} 0v180`} stroke="#315175" strokeWidth=".5"/>)}
-        {Array.from({length: 5}, (_, i) => <path key={`y${i}`} d={`M0 ${(i+1)*30}h360`} stroke="#315175" strokeWidth=".5"/>)}
-        {land.map((p, i) => <polygon key={i} points={p.map(point).join(" ")} fill="#42628a" stroke="#7fa3c9" strokeWidth=".6"/>)}
-        {latitude != null && longitude != null && <circle cx={longitude + 180} cy={90 - latitude} r="3" fill="#42d9ff" stroke="white"/>}
-      </svg></>}
-  </div>;
+export function LocationPicker({ value, onChange }: { value: LocationValue; onChange: (v: LocationValue) => void }) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<PlaceResult[]>([]);
+  const [message, setMessage] = useState("");
+  const [searching, setSearching] = useState(false);
+  const reverse = useRef<AbortController | null>(null);
+  const changeRef = useRef(onChange);
+  useEffect(() => { changeRef.current = onChange; }, [onChange]);
+  useEffect(() => {
+    if (query.trim().length < 3) { setResults([]); setSearching(false); return; }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      setSearching(true);
+      geocode(new URLSearchParams({ q: query.trim(), limit: "5" }), false, controller.signal)
+        .then(setResults).catch(() => { if (!controller.signal.aborted) setMessage("Place search is unavailable. You can still select a point on the map."); })
+        .finally(() => { if (!controller.signal.aborted) setSearching(false); });
+    }, 700);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [query]);
+  useEffect(() => () => reverse.current?.abort(), []);
+  useEffect(() => {
+    if (value.location_source !== "exif" || value.latitude == null || value.longitude == null || value.place || value.city) return;
+    const controller = new AbortController();
+    const latitude = value.latitude, longitude = value.longitude;
+    geocode(new URLSearchParams({ lat: String(latitude), lon: String(longitude) }), true, controller.signal)
+      .then(places => {
+        if (!controller.signal.aborted && places[0]) changeRef.current({
+          latitude, longitude, location_source: "exif", place: places[0].place, city: places[0].city
+        });
+      }).catch(() => { /* EXIF coordinates remain usable without a place lookup. */ });
+    return () => controller.abort();
+  }, [value.location_source, value.latitude, value.longitude, value.place, value.city]);
+
+  function selectPlace(p: PlaceResult) {
+    reverse.current?.abort(); setQuery(""); setResults([]); setMessage("");
+    changeRef.current({ ...p, location_source: "search" });
+  }
+  function pick(latitude: number, longitude: number, source: "map" | "gps") {
+    longitude = ((longitude + 180) % 360 + 360) % 360 - 180;
+    latitude = Math.max(-90, Math.min(90, latitude));
+    reverse.current?.abort();
+    const controller = new AbortController(); reverse.current = controller;
+    const selected: LocationValue = { latitude: +latitude.toFixed(6), longitude: +longitude.toFixed(6),
+      place: "", city: "", location_source: source };
+    changeRef.current(selected); setMessage("Looking up the selected place…");
+    geocode(new URLSearchParams({ lat: String(latitude), lon: String(longitude) }), true, controller.signal)
+      .then(places => {
+        if (controller.signal.aborted) return;
+        if (places[0]) changeRef.current({ ...selected, place: places[0].place, city: places[0].city });
+        setMessage(places[0] ? "Location selected." : "Coordinates selected. Enter a place name if desired.");
+      }).catch(() => { if (!controller.signal.aborted) setMessage("Coordinates selected. Place lookup is unavailable; enter a place name manually."); });
+  }
+  function currentLocation() {
+    if (!navigator.geolocation) { setMessage("This browser does not support location."); return; }
+    setMessage("Waiting for location permission…");
+    navigator.geolocation.getCurrentPosition(p => pick(p.coords.latitude, p.coords.longitude, "gps"),
+      () => setMessage("Location permission was denied or your location could not be obtained."),
+      { timeout: 12000, maximumAge: 60000 });
+  }
+  return <section className="location-picker stack">
+    <h3>Observation location</h3>
+    <label>Search for a place<input value={query} placeholder="City, observatory or landmark"
+      onChange={e => { setQuery(e.target.value); setResults([]); setMessage(""); }}/></label>
+    {searching && <small role="status">Searching places…</small>}
+    {!!results.length && <div className="place-results">{results.map((p, i) =>
+      <button type="button" key={i} onClick={() => selectPlace(p)}>{p.place || `${p.latitude}, ${p.longitude}`}</button>)}</div>}
+    <button type="button" className="secondary-button" onClick={currentLocation}>Use my current location</button>
+    <LocationMap latitude={value.latitude} longitude={value.longitude} onPick={(lat, lon) => pick(lat, lon, "map")}/>
+    <small className="muted">Click the map or drag the marker to adjust it. Place lookups send search terms or selected coordinates to the configured geocoder. Map tiles © OpenStreetMap contributors, geocoding by <a href="https://github.com/komoot/photon" target="_blank" rel="noreferrer">Photon</a>.</small>
+    {value.latitude == null && value.longitude == null && <small className="muted">No location selected yet.</small>}
+    {message && <p role="status" className="muted">{message}</p>}
+  </section>;
+}
+
+export function LocationSummary({ value }: { value: Partial<LocationValue> }) {
+  const hasCoordinates = value.latitude != null && value.longitude != null;
+  if (!hasCoordinates && !value.place && !value.city) return null;
+  return <section className="location-summary stack">
+    <h3>Observation location</h3>
+    {(value.place || value.city) && <p>{[value.place, value.city].filter(Boolean).join(" · ")}</p>}
+    {hasCoordinates && <>
+      <p>{value.latitude!.toFixed(5)}, {value.longitude!.toFixed(5)}{value.location_source ? ` · ${value.location_source}` : ""}</p>
+      <LocationMap latitude={value.latitude!} longitude={value.longitude!}/>
+    </>}
+  </section>;
 }
